@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seat Map Attendance</title>
+<meta name="description" content="Tap-a-seat class attendance register with parent messages. Data stays on your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff5b2e'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#0f1830;--mute:#667089;--line:#d9deea;--acc:#ff5b2e;--accfg:#fff;--p:#12a36b;--a:#e23d3d;--l:#e8a317;--tf:#fff;--track:#dfe4ef;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1324;--card:#161e36;--ink:#eef1fb;--mute:#97a2c2;--line:#27314f;--acc:#ff7a52;--accfg:#1a0b05;--p:#2ecb90;--a:#ff6b6b;--l:#f4bd3c;--tf:#0d1324;--track:#27314f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1324;--card:#161e36;--ink:#eef1fb;--mute:#97a2c2;--line:#27314f;--acc:#ff7a52;--accfg:#1a0b05;--p:#2ecb90;--a:#ff6b6b;--l:#f4bd3c;--tf:#0d1324;--track:#27314f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Segoe UI",system-ui,sans-serif}
+body.lock{overflow:hidden}
+h1,h2,.num{font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px calc(88px + env(safe-area-inset-bottom,0px))}
+h1{font-size:24px;margin:0}h3{margin:18px 0 8px;font-size:15px}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.grow{flex:1}.mute{color:var(--mute);font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.chips button{white-space:nowrap;border-radius:99px;padding:7px 14px;font-size:14px}
+.chips .on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.strip{display:flex;gap:6px;margin:10px 0}
+.strip div{flex:1;border-radius:14px;padding:8px 4px;text-align:center;font-size:12px;background:var(--card);border:1px solid var(--line)}
+.strip b{display:block;font:700 22px "Space Grotesk",sans-serif}
+.strip .p b{color:var(--p)}.strip .a b{color:var(--a)}.strip .l b{color:var(--l)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.t{height:72px;padding:6px 4px;border-radius:14px;border:2px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.15;user-select:none}
+.t b{font:700 22px "Space Grotesk",sans-serif}
+.t span{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.t.sP{background:var(--p);border-color:var(--p);color:var(--tf)}.t.sA{background:var(--a);border-color:var(--a);color:var(--tf)}.t.sL{background:var(--l);border-color:var(--l);color:var(--tf)}
+.t.sP span,.t.sA span,.t.sL span{color:inherit;opacity:.85}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--mute);margin:6px 2px 12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.card .who{flex:1;min-width:0}.card b{display:block}
+.pill{border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--track);color:var(--mute)}
+.pill.g{background:var(--p);color:var(--tf)}.pill.r{background:var(--a);color:var(--tf)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav button{flex:1;border:0;background:none;font-weight:700;color:var(--mute);padding:11px 0;font-size:13px}
+.nav .on{background:var(--acc);color:var(--accfg)}
+#ov:not(:empty){position:fixed;inset:0;background:rgba(5,8,20,.6);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));position:relative}
+.x{position:absolute;right:12px;top:12px;width:40px;height:40px;padding:0;border-radius:50%}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+textarea{width:100%;height:110px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:13px monospace;margin-top:8px}
+.empty{padding:28px 14px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.del{color:var(--a)}
+.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;background:var(--acc)}
+.log{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+label.btn,a.btn{cursor:pointer;display:inline-block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);color:inherit}
+label.btn.pri,a.btn.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700}
+.banner{background:var(--acc);color:var(--accfg);border-radius:14px;padding:11px 14px;margin-bottom:10px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="nav" id="nav"></nav>
+<div id="ov"></div>
+<script>
+var K='seatmap-v1',S=load(),view='take',prof=null,delId=null,addc=false,adds=false,share='',q='';
+var todayS=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),date=todayS,CY=['','P','A','L'];
+function blank(){return{classes:[],students:[],rec:{},notes:{},subjects:['Lecture'],subj:'Lecture',cur:null}}
+function load(){var r=null;try{r=localStorage.getItem(K);if(r)return Object.assign(blank(),JSON.parse(r))}catch(e){try{if(r)localStorage.setItem(K+'-damaged',r)}catch(x){}}return blank()}
+var saveWarned=false;
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;alert('Data could not be saved on this device. Check storage space or leave private mode.')}}}
+S.alerts=S.alerts||{};S.notices=S.notices||[];S.attSent=S.attSent||{};
+var nt={type:'Class topic',title:'',body:'',link:'',to:'all',files:[],pct:true};S.delay=S.delay||10;S.tpl=S.tpl||'Dear Parent, {name} ({roll}) was marked absent in {subject} on {date}. Please inform the reason. - Class teacher';
+var showMsg=-1;
+function num(p){var d=String(p||'').replace(/\D/g,'').replace(/^0+/,'');return d.length===10?'91'+d:d}
+function ql(){var m={};stu().forEach(function(s){m[s.id]=s});return Object.keys(S.alerts).map(function(k){var p=k.split('|'),s=m[p[2]];return s?{k:k,d:p[0],sb:p[1],s:s,a:S.alerts[k]}:null}).filter(Boolean).sort(function(a,b){return b.a.t-a.a.t})}
+function due(x){return x.a.t+S.delay*6e4}
+function dueN(){return ql().filter(function(x){return !x.a.sent&&Date.now()>=due(x)}).length}
+function msg(x){return S.tpl.replace(/\{name\}/g,x.s.name).replace(/\{roll\}/g,x.s.roll).replace(/\{subject\}/g,x.sb).replace(/\{date\}/g,dl(x.d)).replace(/\{topic\}/g,S.notes[nk(x.d,x.sb)]||'')}
+function alerts(){
+  var X=ql(),h='<h3>Absent messages</h3><p class="mute">When you mark a student Absent, a message gets ready after the delay below. A web page cannot send messages by itself, so when one is ready, tap the button to open WhatsApp or SMS with the text already filled in.</p>';
+  h+='<div class="chips"><span class="mute" style="align-self:center">Ready after</span>'+[10,15,20].map(function(m){return '<button data-delay="'+m+'" class="'+(S.delay===m?'on':'')+'">'+m+' min</button>'}).join('')+'</div>';
+  h+='<h3>Message text</h3><textarea id="tpl" style="height:90px;font:14px sans-serif">'+esc(S.tpl)+'</textarea><p class="mute">Use {name}, {roll}, {subject}, {date} and {topic} in the text.</p><h3>Queue</h3>';
+  if(!X.length)h+='<div class="empty">Mark someone Absent on the Take tab and their message shows up here.</div>';
+  X.forEach(function(x,i){var ms=due(x)-Date.now(),st=x.a.sent?'Sent':ms>0?'Ready in '+Math.ceil(ms/6e4)+' min':'Ready to send';
+    h+='<div class="card" style="display:block;cursor:default"><div class="who"><b>'+esc(x.s.name)+'</b><span class="mute">'+esc(x.sb)+' · '+dl(x.d)+' · '+st+(x.s.phone?'':' · no phone number')+'</span></div><div class="row" style="margin:8px 0 0">'+(x.s.phone?'<button class="'+(x.a.sent?'':'pri')+'" data-wa="'+i+'">'+(x.a.sent?'Send again':'WhatsApp')+'</button><button data-sms="'+i+'">SMS</button>':'<button class="pri" data-send="'+i+':wa">Add phone number</button>')+'<button data-show="'+i+'">'+(showMsg===i?'Hide text':'Show text')+'</button></div>'+(showMsg===i?'<textarea readonly onfocus="this.select()" style="height:80px;font:14px sans-serif">'+esc(msg(x))+'</textarea>':'')+'</div>'});
+  return h+'<div class="row" style="margin-top:12px"><button data-do="clrsent">Clear sent</button><button data-do="notif">Allow notifications</button></div>'}
+function nmsg(){var L=['*'+nt.type+'* - '+S.subj+', '+dl(date)];if(nt.title)L.push(nt.title);if(nt.body)L.push(nt.body);if(nt.link)L.push('Link: '+nt.link);if(nt.files.length)L.push('Attached: '+nt.files.map(function(f){return f.name}).join(', '));L.push('- Class teacher');return L.join('\n')}
+function recHtml(){var R=stu().filter(function(s){return nt.to==='all'||get(s.id)==='A'}),m=encodeURIComponent(nmsg());
+  if(!R.length)return '<div class="empty">No students to send to. Mark attendance first.</div>';
+  return R.map(function(s){return '<div class="card" style="cursor:default"><div class="who"><b>'+esc(s.name)+'</b><span class="mute">'+esc(s.roll)+(s.phone?'':' · no phone number')+'</span></div>'+pill(s)+(s.phone?'<button class="pri" data-nwa="'+s.id+'">WhatsApp</button>':'')+'</div>'}).join('')}
+function filesHtml(){return nt.files.map(function(f,i){return '<div class="log" style="display:flex;gap:8px;align-items:center"><span class="grow">📎 '+esc(f.name)+' <span class="mute">'+Math.max(1,Math.round(f.size/1024))+' KB</span></span><button data-rmf="'+i+'" aria-label="Remove file">✕</button></div>'}).join('')}
+function saveNote(){var t=nmsg();if(S.notices.length&&S.notices[0].text===t)return;S.notices.unshift({t:Date.now(),type:nt.type,title:nt.title,body:nt.body,link:nt.link,to:nt.to,files:nt.files.map(function(f){return f.name}),d:date,sb:S.subj,text:t});S.notices=S.notices.slice(0,30);save()}
+function notices(){
+  if(!nt.title&&nt.type==='Class topic')nt.title=S.notes[nk()]||'';
+  var h='<h3>Share what you taught</h3><p class="mute">Write the topic or an important notice, attach a PDF or photos, then share it. WhatsApp links cannot carry files, so files go through your phone Share button.</p>';
+  h+='<div class="chips">'+['Class topic','Important notice','Homework'].map(function(t){return '<button data-ntype="'+t+'" class="'+(nt.type===t?'on':'')+'">'+t+'</button>'}).join('')+'</div>';
+  h+='<input id="ntitle" style="width:100%;margin-bottom:8px" placeholder="'+(nt.type==='Class topic'?'Topic taught today':'Heading')+'" value="'+esc(nt.title)+'"><textarea id="nbody" style="height:90px;font:15px sans-serif" placeholder="Details, chapters, page numbers, deadline...">'+esc(nt.body)+'</textarea>';
+  h+='<input id="nlink" style="width:100%;margin:8px 0" inputmode="url" placeholder="Link to a file (Google Drive, YouTube) - optional" value="'+esc(nt.link)+'">';
+  h+='<p class="mute" style="margin:6px 0">Attach files (PDF, images, documents)</p><div class="row"><label class="btn pri" for="nfile">Choose files</label><label class="btn" for="ncam">Take photo</label></div><input type="file" id="nfile" multiple style="position:absolute;width:1px;height:1px;opacity:0"><input type="file" id="ncam" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0"><div id="nfiles">'+filesHtml()+'</div><p class="mute">Nothing opens when you tap? Some apps block file picking inside a page. Open this page in Chrome or Safari, paste a Drive link above, or attach the file in WhatsApp after you share.</p>';
+  h+='<h3>Send to</h3><div class="chips"><button data-nto="all" class="'+(nt.to==='all'?'on':'')+'">All students</button><button data-nto="absent" class="'+(nt.to==='absent'?'on':'')+'">Absent in this lecture</button></div>';
+  h+='<div class="chips"><button data-npct="1" class="'+(nt.pct?'on':'')+'">'+(nt.pct?'✓ ':'')+'Add each student attendance % when sending one by one</button></div>';
+  h+='<h3>Message</h3><textarea id="nprev" readonly onfocus="this.select()" style="height:130px;font:14px sans-serif">'+esc(nmsg())+'</textarea>';
+  h+='<div class="row" style="margin-top:8px"><button class="pri" data-do="nshare">Share with files</button><button data-do="ncopy">Copy message</button></div><p class="mute" id="nstat"></p>';
+  h+='<h3>Send one by one on WhatsApp</h3><p class="mute">Opens each chat with the text filled in. Attach the file yourself with the 📎 button in WhatsApp.</p><div id="nrec">'+recHtml()+'</div>';
+  if(S.notices.length)h+='<h3>Earlier notices</h3>'+S.notices.slice(0,8).map(function(n,i){return '<div class="card" style="cursor:default"><div class="who"><b>'+esc(n.title||n.type)+'</b><span class="mute">'+esc(n.type)+' · '+esc(n.sb)+' · '+dl(n.d)+(n.files.length?' · '+n.files.length+' file name(s) only':'')+'</span></div><button data-reuse="'+i+'">Reuse</button></div>'}).join('');
+  return h}
+var fb=null,bc=null;
+function bgSel(){return stu().filter(function(x){return bc.to==='all'||get(x.id)==='A'})}
+function bgText(){if(bc.gm!==undefined)return bc.gm;var c=cnt(),t=S.notes[nk()];return 'Attendance - '+S.subj+', '+dl(date)+'\nPresent: '+c.P+', Absent: '+c.A+', Late: '+c.L+(t?'\nTopic: '+t:'')+'\n- Class teacher'}
+function bgLinks(){var G=bgSel(),nums=G.filter(function(x){return num(x.phone)}).map(function(x){return '+'+num(x.phone)}),mails=G.filter(function(x){return x.email}).map(function(x){return x.email}),tx=encodeURIComponent(bgText()),ios=/iPhone|iPad|iPod/.test(navigator.userAgent),sub=encodeURIComponent('Attendance - '+S.subj+', '+dl(date));
+  var ch=function(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+  var h='<p class="mute">'+G.length+' selected · '+nums.length+' with phone · '+mails.length+' with email</p>';
+  if(!nums.length&&!mails.length)return h+'<div class="empty">Save phone numbers or emails in each student profile (Students tab).</div>';
+  if(mails.length)h+='<p class="mute" style="margin-bottom:4px">Email (hidden copy to everyone)</p><div class="row">'+ch(mails,20).map(function(b,i){return '<a class="btn pri" target="_blank" rel="noopener" href="mailto:?bcc='+b.map(function(m){return encodeURIComponent(m).replace(/%40/g,'@')}).join(',')+'&subject='+sub+'&body='+tx+'">Email batch '+(i+1)+' ('+b.length+')</a>'}).join('')+'</div>';
+  if(nums.length)h+='<p class="mute" style="margin-bottom:4px">Group SMS</p><div class="row">'+ch(nums,15).map(function(b,i){return '<a class="btn pri" target="_blank" rel="noopener" href="'+(ios?'sms:/open?addresses='+b.join(',')+'&body=':'sms:'+b.join(',')+'?body=')+tx+'">SMS batch '+(i+1)+' ('+b.length+')</a>'}).join('')+'</div>';
+  if(nums.length)h+='<textarea readonly id="bnums" onfocus="this.select()" style="height:60px;font:13px monospace">'+esc(nums.join(', '))+'</textarea><button data-do="bccpn">Copy numbers</button> ';
+  if(mails.length)h+='<textarea readonly id="bmails" onfocus="this.select()" style="height:60px;font:13px monospace">'+esc(mails.join(', '))+'</textarea><button data-do="bccpe">Copy emails</button>';
+  return h+'<p class="mute" id="bgst"></p>'}
+function bgHtml(){return '<h3>Send to everyone at once</h3><p class="mute">Like carbon copy: one message goes to many people with one tap. Email uses hidden copy (BCC) and SMS opens a group message. You still press Send once for each batch. Warning: in a group SMS, parents may see each other\'s numbers.</p><div class="chips"><button data-bto="all" class="'+(bc.to==='all'?'on':'')+'">All students</button><button data-bto="absent" class="'+(bc.to==='absent'?'on':'')+'">Absent only</button></div><textarea id="bgm" style="height:100px;font:14px sans-serif">'+esc(bgText())+'</textarea><div id="bgl">'+bgLinks()+'</div>'}
+function pm(s){var t=stat(s.id);if(!t.t)return '';return ' Attendance so far: '+t.pct+'% ('+(t.P+t.L)+' of '+t.t+' lectures).'+(t.pct<75?' This is below 75%, please attend regularly.':'')}
+function pill(s){var t=stat(s.id);return t.t?'<span class="pill '+(t.pct<75?'r':'g')+'">'+t.pct+'%</span>':''}
+function pmsg(s){return nmsg()+(nt.pct&&pm(s)?'\n'+pm(s).trim():'')}
+function amsg(s){var w={P:'present',A:'absent',L:'late'}[get(s.id)]||'not marked',t=S.notes[nk()];return 'Dear Parent, '+s.name+' ('+s.roll+') was '+w+' in '+S.subj+' on '+dl(date)+'.'+(t?' Topic: '+t+'.':'')+pm(s)+' - Class teacher'}
+function summ(){var g={P:[],A:[],L:[]};stu().forEach(function(s){if(get(s.id))g[get(s.id)].push(s)});var r=function(a){return a.map(function(s){return rn(s)||s.roll}).join(', ')||'None'};return 'Attendance - '+S.subj+', '+dl(date)+'\nPresent ('+g.P.length+'): '+r(g.P)+'\nLate ('+g.L.length+'): '+r(g.L)+'\nAbsent ('+g.A.length+'): '+(g.A.map(function(s){return s.roll+' '+s.name}).join(', ')||'None')+(g.P.length+g.L.length+g.A.length?'\nToday: '+Math.round((g.P.length+g.L.length)/(g.P.length+g.L.length+g.A.length)*100)+'% attended':'')}
+function cp(id,st,txt){var t=document.getElementById(id),e=document.getElementById(st),ok=false;t.focus();t.select();try{ok=document.execCommand('copy')}catch(er){}var d=function(){e.textContent='Copied.'},f=function(){e.textContent='Press and hold the text, then tap Copy.'};if(ok)d();else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(d).catch(f);else f()}
+function bcHtml(){var n=bc.ids.length,h='<div class="sheet"><button class="x" data-do="bcclose" aria-label="Close">✕</button><h2 style="margin:0">Send attendance to all</h2><p class="mute">'+dl(date)+' · '+S.subj+(bc.skip?' · '+bc.skip+' skipped (no phone number or not marked)':'')+'</p>';
+  h+='<h3>Class group message</h3><textarea readonly id="bsum" onfocus="this.select()" style="height:110px;font:14px sans-serif">'+esc(summ())+'</textarea><div class="row" style="margin-top:8px"><button class="pri" data-do="bcsum">Copy</button><button data-do="bcshare">Share</button></div><p class="mute" id="bcst"></p>';
+  h+=bgHtml();h+='<h3>Attendance percentage</h3><div style="max-height:220px;overflow:auto"><table><tr><th>Roll</th><th>Name</th><th>Attended</th><th>%</th></tr>'+stu().map(function(x){var t=stat(x.id);return '<tr><td>'+esc(x.roll)+'</td><td>'+esc(x.name)+'</td><td>'+(t.t?(t.P+t.L)+'/'+t.t:'-')+'</td><td style="font-weight:700;color:var(--'+(t.pct===null?'mute':t.pct<75?'a':'p')+')">'+(t.pct===null?'-':t.pct+'%')+'</td></tr>'}).join('')+'</table></div><p class="mute">Each message below also carries that student own percentage. Below 75% gets a gentle warning.</p><h3>One by one to each student</h3>';
+  if(!n)return h+'<div class="empty">Nobody to send to yet. Mark attendance and save phone numbers in the Students tab.</div></div>';
+  var s=sOf(bc.ids[bc.i]),v=get(s.id),sent=S.attSent[rk(s.id)];
+  h+='<p class="mute">'+(bc.i+1)+' of '+n+'</p><div class="bar"><i style="width:'+Math.round((bc.i+1)/n*100)+'%"></i></div><div class="card" style="cursor:default"><div class="who"><b>'+esc(s.name)+'</b><span class="mute">'+esc(s.roll)+(sent?' · opened before':'')+'</span></div><span class="pill '+(v==='P'?'g':v==='A'?'r':'')+'">'+{P:'Present',A:'Absent',L:'Late'}[v]+'</span>'+pill(s)+'</div>';
+  h+='<textarea readonly id="bone" onfocus="this.select()" style="height:90px;font:14px sans-serif">'+esc(amsg(s))+'</textarea><div class="row" style="margin-top:8px"><button class="pri" data-do="bcwa">WhatsApp</button><button data-do="bcsms">SMS</button><button data-do="bccp">Copy</button></div><div class="row"><button data-do="bcback">Back</button><button class="pri grow" data-do="bcnext">'+(bc.i<n-1?'Next student':'Finish')+'</button></div>';
+  return h+'</div>'}
+function openFb(st,text,wa){var ph=num(st.phone);fb={name:st.name,phone:ph,text:text,wa:wa,url:wa?'https://wa.me/'+ph+'?text='+encodeURIComponent(text):'sms:+'+ph+'?body='+encodeURIComponent(text)};try{window.open(fb.url,'_blank','noopener')}catch(er){}render()}
+function fbHtml(){return '<div class="sheet"><button class="x" data-do="fbclose" aria-label="Close">✕</button><h2 style="margin:0">Send to '+esc(fb.name)+'</h2><p class="mute">'+(fb.wa?'WhatsApp':'Messages')+' should open now. If nothing opens, copy the message below and send it to the number shown.</p><div class="row"><input readonly onfocus="this.select()" class="grow" value="+'+esc(fb.phone)+'"></div><textarea readonly onfocus="this.select()" id="fbtxt" style="height:130px;font:14px sans-serif">'+esc(fb.text)+'</textarea><div class="row" style="margin-top:8px"><button class="pri" data-do="fbcopy">Copy message</button><a class="btn" href="'+esc(fb.url)+'" target="_blank" rel="noopener">Try opening again</a></div><p class="mute" id="fbst"></p></div>'}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rn(s){return parseInt(String(s.roll).replace(/\D/g,''))||0}
+function stu(){return S.students.filter(function(s){return s.cid===S.cur}).sort(function(a,b){return rn(a)-rn(b)})}
+function sOf(id){return S.students.find(function(s){return s.id===id})}
+function nk(d,sb){return (d||date)+'|'+(sb||S.subj)+'|'+S.cur}
+function migrateNotes(){Object.keys(S.notes).forEach(function(k){var p=k.split('|');if(p.length!==2)return;var ids=S.classes.filter(function(c){return S.students.some(function(s){return s.cid===c.id&&S.rec[p[0]+'|'+p[1]+'|'+s.id]})}).map(function(c){return c.id});if(!ids.length&&S.cur)ids=[S.cur];if(!ids.length)return;ids.forEach(function(id){S.notes[k+'|'+id]=S.notes[k]});delete S.notes[k]});save()}
+function resetDraft(){nt.title='';nt.body='';nt.link='';nt.files=[];share='';delId=null}
+function dropStudents(ids){[S.rec,S.alerts,S.attSent].forEach(function(o){Object.keys(o).forEach(function(k){if(ids.indexOf(k.split('|')[2])>-1)delete o[k]})})}
+function rk(id,d,sb){return (d||date)+'|'+(sb||S.subj)+'|'+id}
+function get(id,d,sb){return S.rec[rk(id,d,sb)]||''}
+function put(id,v){var k=rk(id);if(v)S.rec[k]=v;else delete S.rec[k];if(v==='A'){if(!S.alerts[k])S.alerts[k]={t:Date.now()}}else delete S.alerts[k];save()}
+function dl(d){return new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}
+function shift(n){var d=new Date(date+'T00:00');d.setDate(d.getDate()+n);date=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function cnt(d,sb){var c={P:0,A:0,L:0},L=stu();L.forEach(function(s){var v=get(s.id,d,sb);if(v)c[v]++});c.n=L.length;c.m=c.P+c.A+c.L;c.pct=c.m?Math.round((c.P+c.L)/c.m*100):0;return c}
+function sessions(){var ids={},o={};stu().forEach(function(s){ids[s.id]=1});Object.keys(S.rec).forEach(function(k){var p=k.split('|');if(ids[p[2]])o[p[0]+'|'+p[1]]=1});return Object.keys(o).sort().reverse().map(function(k){var p=k.split('|');return{d:p[0],sb:p[1]}})}
+function stat(id){var r={P:0,A:0,L:0,by:{}};sessions().forEach(function(x){var v=get(id,x.d,x.sb);if(!v)return;r[v]++;var b=r.by[x.sb]=r.by[x.sb]||{P:0,A:0,L:0};b[v]++});var t=r.P+r.A+r.L;r.t=t;r.pct=t?Math.round((r.P+r.L)/t*100):null;return r}
+
+function backup(){var a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.href=u;a.download='seatmap-backup-'+todayS+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
+function restore(txt){var d;try{d=JSON.parse(txt);var ok=function(x){return typeof x.id==='string'&&/^[a-z0-9]+$/i.test(x.id)};
+    if(!d.classes.every(function(c){return ok(c)&&typeof c.name==='string'})||!d.students.every(function(x){return ok(x)&&typeof x.name==='string'&&x.roll!=null})||!Object.keys(d.rec).every(function(k){return /^\d{4}-\d\d-\d\d\|[^|]*\|[a-z0-9]+$/i.test(k)&&/^[PAL]$/.test(d.rec[k])}))throw 0}catch(e){alert('This is not a valid Seat Map backup file.');return}
+  if(!confirm('Replace all data on this device with this backup?'))return;
+  S=Object.assign(blank(),{alerts:{},notices:[],attSent:{},delay:S.delay,tpl:S.tpl},d);S.students.forEach(function(x){x.roll=String(x.roll);if(x.phone)x.phone=String(x.phone).replace(/\D/g,'')});
+  if(!S.classes.some(function(c){return c.id===S.cur}))S.cur=S.classes.length?S.classes[0].id:null;resetDraft();migrateNotes();render()}
+
+function head(){
+  var h='<div class="row"><h1 class="grow">Seat Map</h1>';
+  if(S.classes.length)h+='<select id="cls">'+S.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===S.cur?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select>';
+  h+='<button data-do="plus" aria-label="New class">+</button></div>';
+  if(addc)h+='<div class="row"><input id="newc" class="grow" placeholder="Class name"><button class="pri" data-do="addc">Add class</button></div>';
+  return h}
+function take(){
+  var L=stu(),c=cnt(),h='<div class="row"><button data-do="dprev" aria-label="Previous day">‹</button><b class="grow num" style="text-align:center;font-size:18px">'+dl(date)+(date===todayS?' · Today':'')+'</b><button data-do="dnext" aria-label="Next day">›</button></div>';
+  h+='<div class="chips">'+S.subjects.map(function(x){return '<button data-sub="'+esc(x)+'" class="'+(x===S.subj?'on':'')+'">'+esc(x)+'</button>'}).join('')+(adds?'<input id="newsub" placeholder="Subject name" style="width:150px"><button class="pri" data-do="addsub">Add</button>':'<button data-do="plussub">+ Subject</button>')+'</div>';
+  var dn=dueN();if(dn)h+='<div class="banner" data-nav="alert">'+dn+' absent message'+(dn>1?'s are':' is')+' ready to send. Tap to open.</div>';
+  h+='<input id="topic" style="width:100%" placeholder="Topic covered in this lecture" value="'+esc(S.notes[nk()])+'">';
+  h+='<div class="strip"><div class="p"><b>'+c.P+'</b>Present</div><div class="a"><b>'+c.A+'</b>Absent</div><div class="l"><b>'+c.L+'</b>Late</div><div><b>'+(c.n-c.m)+'</b>Unmarked</div><div><b>'+(c.m?c.pct+'%':'–')+'</b>Attended</div></div>';
+  if(!L.length)return h+'<div class="empty">No students in this class. Add them in the Students tab.</div>';
+  h+='<div class="legend"><span><i style="background:var(--p)"></i>Present</span><span><i style="background:var(--a)"></i>Absent</span><span><i style="background:var(--l)"></i>Late</span><span>Tap a seat to change</span></div>';
+  h+='<div class="grid">'+L.map(function(s){var v=get(s.id);return '<button class="t s'+v+'" data-t="'+s.id+'" aria-label="'+esc(s.name)+'"><b>'+(rn(s)||esc(s.roll))+'</b><span>'+esc(s.name.split(' ')[0])+'</span></button>'}).join('')+'</div>';
+  h+='<div class="row" style="margin-top:14px"><button data-do="allp">Unmarked → Present</button><button data-do="rest">Unmarked → Absent</button><button class="del" data-do="clr">'+(delId==='clr'?'Tap again to clear':'Clear')+'</button></div><div class="row"><button data-do="shabs">Copy absent list</button><button class="pri" data-nav="note">Share topic or notice</button><button class="pri" data-do="bcstart" style="width:100%">Send attendance to all</button></div>'+(share?'<textarea readonly onfocus="this.select()">'+esc(share)+'</textarea>':'');
+  return h}
+function hist(){
+  var X=sessions(),h='<h3>Past lectures</h3>';
+  if(!X.length)return h+'<div class="empty">Mark attendance once and the lecture shows up here.</div>';
+  return h+X.slice(0,60).map(function(x){var c=cnt(x.d,x.sb);return '<div class="card" data-go="'+x.d+'|'+esc(x.sb)+'"><div class="who"><b>'+esc(x.sb)+' · '+dl(x.d)+'</b><span class="mute">'+esc(S.notes[nk(x.d,x.sb)]||'No topic noted')+'</span></div><span class="pill g">'+c.P+'P</span><span class="pill r">'+c.A+'A</span><span class="pill">'+c.pct+'%</span></div>'}).join('')}
+function studs(){
+  var L=stu().filter(function(s){return !q||(s.name+' '+s.roll).toLowerCase().indexOf(q)>-1});
+  var h='<h3>Add student</h3><div class="row"><input id="roll" style="width:100px" placeholder="Roll no."><input id="sname" class="grow" placeholder="Full name"><input id="phone" class="grow" inputmode="tel" placeholder="Parent phone (optional)"><button class="pri" data-do="addst">Add</button></div><details style="margin-bottom:10px"><summary class="mute">Paste many students at once</summary><textarea id="bulk" style="height:120px;font:14px sans-serif" placeholder="One student per line, for example:&#10;FYD1 Student Name 9876500000&#10;FYD2 Another Name"></textarea><button class="pri" data-do="bulk">Add all</button></details><input id="q" style="width:100%;margin-bottom:10px" placeholder="Search students" value="'+esc(q)+'"><div id="list">'+L.map(function(s){var t=stat(s.id);return '<div class="card" data-open="'+s.id+'"><div class="who"><b>'+esc(s.name)+'</b><span class="mute">'+esc(s.roll)+'</span></div><span class="pill '+(t.pct===null?'':t.pct<75?'r':'g')+'">'+(t.pct===null?'–':t.pct+'%')+'</span></div>'}).join('')+'</div>';
+  h+='<h3>Backup</h3><p class="mute">Data is saved only in this browser. Download a backup every week. The file has student names and phone numbers, so keep it private and never upload it to GitHub.</p><div class="row"><button class="pri" data-do="backup">Download backup</button><label class="btn" for="restore">Restore backup</label><input type="file" id="restore" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>';
+  return h+'<p><button class="del" data-do="delc">'+(delId==='class'?'Tap again to delete this class':'Delete this class')+'</button></p>'}
+function render(){
+  var h=head();
+  if(!S.cur)h+='<div class="empty">Add your first class with the + button.</div>';
+  else h+=view==='take'?take():view==='note'?notices():view==='hist'?hist():view==='alert'?alerts():studs();
+  document.getElementById('app').innerHTML=h;
+  document.getElementById('nav').innerHTML=[['take','Take'],['note','Notices'],['hist','History'],['alert','Alerts'+(dueN()?' ('+dueN()+')':'')],['stu','Students']].map(function(t){return '<button data-nav="'+t[0]+'" class="'+(view===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('');
+  var o=document.getElementById('ov'),s=prof&&sOf(prof);document.body.classList.toggle('lock',!!(s||fb||bc));if(fb){o.innerHTML=fbHtml();return}if(bc){o.innerHTML=bcHtml();return}
+  if(!s){o.innerHTML='';return}
+  var t=stat(s.id),by=Object.keys(t.by);
+  o.innerHTML='<div class="sheet"><button class="x" data-do="close" aria-label="Close">✕</button><h2 style="margin:0">'+esc(s.name)+'</h2><p class="mute">'+esc(s.roll)+' · '+(t.pct===null?'no records yet':t.pct+'% attended over '+t.t+' lectures')+'</p><h3>Name and roll no.</h3><div class="row"><input id="er" style="width:100px" aria-label="Roll no." value="'+esc(s.roll)+'"><input id="en" class="grow" aria-label="Name" value="'+esc(s.name)+'"></div><h3>Parent or student phone</h3><input id="ph" style="width:100%" inputmode="tel" placeholder="With country code, e.g. 919876543210" value="'+esc(s.phone)+'"><h3>Email (optional)</h3><input id="em" type="email" style="width:100%" placeholder="student or parent email" value="'+esc(s.email)+'"><h3>By subject</h3>'+(by.length?'<table><tr><th>Subject</th><th>P</th><th>A</th><th>L</th><th>%</th></tr>'+by.map(function(k){var b=t.by[k],n=b.P+b.A+b.L;return '<tr><td>'+esc(k)+'</td><td>'+b.P+'</td><td>'+b.A+'</td><td>'+b.L+'</td><td>'+Math.round((b.P+b.L)/n*100)+'%</td></tr>'}).join('')+'</table>':'<p class="mute">Nothing recorded yet.</p>')+'<p style="margin-top:18px"><button class="del" data-do="rms">'+(delId===s.id?'Tap again to remove':'Remove student')+'</button></p></div>'}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-t],[data-sub],[data-nav],[data-do],[data-open],[data-go],[data-send],[data-delay],[data-show],[data-ntype],[data-nto],[data-reuse],[data-rmf],[data-wa],[data-sms],[data-nwa],[data-npct],[data-bto]');if(!t)return;var d=t.dataset;
+  if(d.do!=='clr'&&d.do!=='delc'&&d.do!=='rms')delId=null;
+  if(d.t){put(d.t,CY[(CY.indexOf(get(d.t))+1)%4]);render()}
+  else if(d.sub){S.subj=d.sub;resetDraft();save();render()}
+  else if(d.nav){view=d.nav;share='';delId=null;render();window.scrollTo(0,0)}
+  else if(d.open){prof=d.open;delId=null;render()}
+  else if(d.go){var p=d.go.split('|');date=p[0];S.subj=p[1];resetDraft();view='take';save();render();window.scrollTo(0,0)}
+  else if(d.wa!==undefined||d.sms!==undefined){var ix=d.wa!==undefined?d.wa:d.sms,xa=ql()[+ix];if(xa){xa.a.sent=true;save();openFb(xa.s,msg(xa),d.wa!==undefined)}}
+  else if(d.nwa){var ns=sOf(d.nwa);if(ns){saveNote();openFb(ns,pmsg(ns),true)}}
+  else if(d.ntype){var old=S.notes[nk()]||'';if(d.ntype!=='Class topic'&&nt.title===old)nt.title='';nt.type=d.ntype;render()}
+  else if(d.bto){bc.to=d.bto;render()}
+  else if(d.npct){nt.pct=!nt.pct;render()}
+  else if(d.nto){nt.to=d.nto;render()}
+  else if(d.reuse!==undefined){var rn2=S.notices[+d.reuse];if(rn2){nt.type=rn2.type;nt.title=rn2.title;nt.body=rn2.body;nt.link=rn2.link;nt.to=rn2.to;nt.files=[];render()}}
+  else if(d.rmf!==undefined){nt.files.splice(+d.rmf,1);render()}
+  else if(d.show!==undefined){showMsg=showMsg===+d.show?-1:+d.show;render()}
+  else if(d.delay){S.delay=+d.delay;save();render()}
+  else if(d.send){var pp=d.send.split(':'),x=ql()[+pp[0]];if(!x)return;var ph=num(x.s.phone);if(!ph){prof=x.s.id;render();return}x.a.sent=true;save();var url=pp[1]==='wa'?'https://wa.me/'+ph+'?text='+encodeURIComponent(msg(x)):'sms:+'+ph+'?body='+encodeURIComponent(msg(x));render();window.open(url,'_blank','noopener')}
+  else if(d.do){var k=d.do;
+    if(k==='backup'){backup()}
+    if(k==='close'){prof=null;delId=null;render()}
+    if(k==='ncopy'){var ta=document.getElementById('nprev'),st2=document.getElementById('nstat');ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(er){}if(!ok&&navigator.clipboard){navigator.clipboard.writeText(nmsg()).then(function(){st2.textContent='Message copied.'}).catch(function(){st2.textContent='Press and hold the text, then tap Copy.'});saveNote();return}st2.textContent=ok?'Message copied.':'Press and hold the text, then tap Copy.';saveNote()}
+    if(k==='nshare'){var st3=document.getElementById('nstat'),dt={text:nmsg()};if(nt.files.length)dt.files=nt.files;saveNote();
+      if(!navigator.share){st3.textContent='Sharing is not available here. Use Copy message, then attach the file in WhatsApp yourself.';return}
+      if(nt.files.length&&navigator.canShare&&!navigator.canShare(dt)){st3.textContent='This browser cannot share these files. Use Copy message and attach them yourself.';return}
+      navigator.share(dt).then(function(){st3.textContent='Shared.'}).catch(function(er){if(er&&er.name!=='AbortError')st3.textContent='Sharing was blocked here. Use Copy message and attach the file in WhatsApp yourself.'})}
+    if(k==='bcstart'){var ids=[],sk=0;stu().forEach(function(x){if(get(x.id)&&num(x.phone))ids.push(x.id);else sk++});bc={ids:ids,i:0,skip:sk,to:'all'};render()}
+    if(k==='bcclose'){bc=null;render()}
+    if(k==='bulk'){document.getElementById('bulk').value.split('\n').forEach(function(l){l=l.trim();if(!l)return;var ph='',pm2=l.match(/[\s,]+(\+?\d{10,13})$/);if(pm2){ph=pm2[1].replace(/\D/g,'');l=l.slice(0,pm2.index).trim()}var m=l.match(/^(\S*\d\S*)[\s,.:-]+(.+)$/),r='',nm=l;if(m){r=m[1];nm=m[2].replace(/^\d{8,}[\s,.:-]+/,'')}nm=nm.trim();if(nm===nm.toUpperCase())nm=nm.toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()});if(nm&&!(r&&stu().some(function(s){return s.roll.toLowerCase()===r.toLowerCase()})))S.students.push({id:uid(),cid:S.cur,roll:r||String(stu().length+1),name:nm,phone:ph})});save();render()}
+    if(k==='bccpn'){cp('bnums','bgst',document.getElementById('bnums').value)}
+    if(k==='bccpe'){cp('bmails','bgst',document.getElementById('bmails').value)}
+    if(k==='bcnext'){if(bc.i<bc.ids.length-1)bc.i++;else bc=null;render()}
+    if(k==='bcback'){if(bc.i>0)bc.i--;render()}
+    if(k==='bcwa'||k==='bcsms'){var bs=sOf(bc.ids[bc.i]),bp=num(bs.phone),bt=amsg(bs);S.attSent[rk(bs.id)]=1;save();try{window.open(k==='bcwa'?'https://wa.me/'+bp+'?text='+encodeURIComponent(bt):'sms:+'+bp+'?body='+encodeURIComponent(bt),'_blank','noopener')}catch(er){}render()}
+    if(k==='bccp'){var bs2=sOf(bc.ids[bc.i]);cp('bone','bcst',amsg(bs2))}
+    if(k==='bcsum'){cp('bsum','bcst',summ())}
+    if(k==='bcshare'){var e2=document.getElementById('bcst');if(navigator.share)navigator.share({text:summ()}).catch(function(er){if(er&&er.name!=='AbortError')e2.textContent='Sharing is blocked here. Use Copy.'});else e2.textContent='Sharing is not available here. Use Copy.'}
+    if(k==='fbclose'){fb=null;render()}
+    if(k==='fbcopy'){var ft=document.getElementById('fbtxt'),fs=document.getElementById('fbst'),ok2=false;ft.focus();ft.select();try{ok2=document.execCommand('copy')}catch(er){}
+      if(ok2)fs.textContent='Copied. Paste it in WhatsApp or SMS.';else if(navigator.clipboard)navigator.clipboard.writeText(fb.text).then(function(){fs.textContent='Copied. Paste it in WhatsApp or SMS.'}).catch(function(){fs.textContent='Press and hold the text, then tap Copy.'});else fs.textContent='Press and hold the text, then tap Copy.'}
+    if(k==='clrsent'){Object.keys(S.alerts).forEach(function(z){if(S.alerts[z].sent)delete S.alerts[z]});save();render()}
+    if(k==='notif'){try{Notification.requestPermission()}catch(er){}}
+    if(k==='dprev'){shift(-1);resetDraft();render()}if(k==='dnext'){shift(1);resetDraft();render()}
+    if(k==='plus'){addc=!addc;render();var n=document.getElementById('newc');if(n)n.focus()}
+    if(k==='addc'){var v=document.getElementById('newc').value.trim();addc=false;if(v){var c={id:uid(),name:v};S.classes.push(c);S.cur=c.id;resetDraft();save()}render()}
+    if(k==='plussub'){adds=true;render();document.getElementById('newsub').focus()}
+    if(k==='addsub'){var sb=document.getElementById('newsub').value.replace(/\|/g,' ').trim();adds=false;if(sb){if(S.subjects.indexOf(sb)<0)S.subjects.push(sb);S.subj=sb;resetDraft();save()}render()}
+    if(k==='allp'||k==='rest'){stu().forEach(function(s){if(!get(s.id))put(s.id,k==='allp'?'P':'A')});render()}
+    if(k==='clr'){if(delId!=='clr'){delId='clr';render();return}stu().forEach(function(s){put(s.id,'')});delId=null;render()}
+    if(k==='shabs'){var A=stu().filter(function(s){return get(s.id)==='A'});share='Absent: '+S.subj+', '+dl(date)+' ('+A.length+')\n'+(A.length?A.map(function(s){return s.roll+' '+s.name}).join('\n'):'None');render()}
+    if(k==='addst'){var r=document.getElementById('roll').value.trim(),nm=document.getElementById('sname').value.trim();if(!nm)return;if(r&&stu().some(function(s){return s.roll.toLowerCase()===r.toLowerCase()})){alert('Roll no. '+r+' already exists in this class.');return}S.students.push({id:uid(),cid:S.cur,roll:r||String(stu().length+1),name:nm,phone:document.getElementById('phone').value.replace(/\D/g,'')});save();render();document.getElementById('roll').focus()}
+    if(k==='delc'){if(delId!=='class'){delId='class';render();return}dropStudents(stu().map(function(s){return s.id}));Object.keys(S.notes).forEach(function(z){if(z.split('|')[2]===S.cur)delete S.notes[z]});S.students=S.students.filter(function(s){return s.cid!==S.cur});S.classes=S.classes.filter(function(c){return c.id!==S.cur});S.cur=S.classes.length?S.classes[0].id:null;delId=null;save();render()}
+    if(k==='rms'){if(delId!==prof){delId=prof;render();return}dropStudents([prof]);S.students=S.students.filter(function(s){return s.id!==prof});prof=null;delId=null;save();render()}}
+});
+document.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='cls'){S.cur=t.value;resetDraft();q='';save();render()}
+  if(t.id==='ph'&&prof){var st=sOf(prof);if(st){st.phone=t.value.replace(/\D/g,'');save()}}
+  if(t.id==='tpl'){S.tpl=t.value;save()}
+  if((t.id==='en'||t.id==='er')&&prof){var sn=sOf(prof),val=t.value.trim();if(sn&&val){sn[t.id==='en'?'name':'roll']=val;save()}}
+  if(t.id==='restore'&&t.files[0]){var fr=new FileReader();fr.onload=function(){restore(String(fr.result))};fr.readAsText(t.files[0]);t.value=''}
+  if(t.id==='em'&&prof){var se=sOf(prof);if(se){se.email=t.value.trim();save()}}
+  if(t.id==='topic'){var k=nk();if(t.value.trim())S.notes[k]=t.value.trim();else delete S.notes[k];save()}});
+document.addEventListener('input',function(e){if(e.target.id==='q'){q=e.target.value.trim().toLowerCase();var s=document.querySelector('#list');var keep=q;render();var i=document.getElementById('q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var i=e.target.id,m={newc:'addc',newsub:'addsub',sname:'addst',roll:'addst',phone:'addst'}[i];if(m)document.querySelector('[data-do='+m+']').click()});
+if(!S.classes.length){S.classes.push({id:uid(),name:'My Class'});S.cur=S.classes[0].id;save()}
+if(!S.cur&&S.classes.length)S.cur=S.classes[0].id;
+migrateNotes();
+render();
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;var n=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(n!==todayS){if(date===todayS){date=n;resetDraft()}todayS=n;if(!prof&&!bc&&!fb)render()}});
+document.addEventListener('input',function(e){var i=e.target.id,m={ntitle:'title',nbody:'body',nlink:'link'}[i];if(!m)return;nt[m]=e.target.value;var a=document.getElementById('nprev'),b=document.getElementById('nrec');if(a)a.value=nmsg();if(b)b.innerHTML=recHtml()});
+document.addEventListener('change',function(e){if(e.target.id!=='nfile'&&e.target.id!=='ncam')return;Array.prototype.forEach.call(e.target.files,function(f){nt.files.push(f)});e.target.value='';var a=document.getElementById('nprev'),b=document.getElementById('nrec'),c=document.getElementById('nfiles');if(a)a.value=nmsg();if(b)b.innerHTML=recHtml();if(c)c.innerHTML=filesHtml()});
+document.addEventListener('input',function(e){if(e.target.id==='bgm'&&bc){bc.gm=e.target.value;document.getElementById('bgl').innerHTML=bgLinks()}});
+var lastDue=dueN();
+setInterval(function(){var n=dueN(),ae=document.activeElement?document.activeElement.tagName:'';document.title=(n?'('+n+') ':'')+'Seat Map Attendance';
+  if(n>lastDue){try{if(Notification.permission==='granted')new Notification('Absent messages ready',{body:n+' message(s) can be sent now'})}catch(er){}}
+  if((n!==lastDue||view==='alert')&&ae!=='INPUT'&&ae!=='TEXTAREA'&&ae!=='SELECT'&&!prof&&!bc&&!fb){lastDue=n;render()}else lastDue=n},15000);
+</script>
+</body>
+</html>
